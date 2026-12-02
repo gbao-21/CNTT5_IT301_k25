@@ -32,36 +32,72 @@ def parse_positive(text, message):
 
 def find_staff(staff, code):
     """Nhân viên có mã code (không phân biệt hoa thường, bỏ khoảng trắng) hoặc None."""
-    raise NotImplementedError
+    target_code = code.strip().upper()
+    for member in staff:
+        if member[0].upper() == target_code:
+            return member
+    return None
 
 
 def add_sales(staff, code, amount_text):
     """Cộng doanh số đơn mới cho nhân viên, trả về nhân viên đó. Lỗi (bảng giữ nguyên):
     "Không có nhân viên <MÃ>", "Doanh số phải là số nguyên dương"."""
-    raise NotImplementedError
+    clean_code = code.strip().upper()
+    member = find_staff(staff, clean_code)
+    if member is None:
+        raise ValueError(f"Không có nhân viên {clean_code}")
+
+    amount = parse_positive(amount_text, "Doanh số phải là số nguyên dương")
+    member[2] += amount
+    return member
 
 
 def remove_staff(staff, code):
     """Xóa nhân viên nghỉ việc, trả về nhân viên đã xóa; không có báo ValueError("Không có nhân viên <MÃ>")."""
-    raise NotImplementedError
+    clean_code = code.strip().upper()
+    for index, member in enumerate(staff):
+        if member[0].upper() == clean_code:
+            return staff.pop(index)
+    raise ValueError(f"Không có nhân viên {clean_code}")
 
 
 def ranking(staff):
     """List mới xếp doanh số giảm dần; bằng nhau giữ thứ tự trong bảng; không làm đổi thứ tự của staff."""
-    raise NotImplementedError
+    return sorted(staff, key=lambda member: -member[2])
 
 
 def best_and_worst(staff):
     """(nhân viên doanh số cao nhất, thấp nhất) tìm trong MỘT lượt duyệt, không sắp xếp; bằng nhau lấy người đứng trước.
     Bảng rỗng trả (None, None)."""
-    raise NotImplementedError
+    if not staff:
+        return None, None
+
+    best = staff[0]
+    worst = staff[0]
+    for member in staff:
+        # So sánh chặt để giữ nguyên người đứng trước khi doanh số bằng nhau
+        if member[2] > best[2]:
+            best = member
+        if member[2] < worst[2]:
+            worst = member
+    return best, worst
 
 
 def count_kpi(staff, threshold_text):
     """Số nhân viên có doanh số >= ngưỡng; ngưỡng sai báo ValueError("Ngưỡng KPI phải là số nguyên dương")."""
-    raise NotImplementedError
+    threshold = parse_positive(threshold_text, "Ngưỡng KPI phải là số nguyên dương")
+    count = 0
+    for member in staff:
+        if member[2] >= threshold:
+            count += 1
+    return count
 
 
 def average_sales(staff):
     """Doanh số trung bình (số thực) hoặc None khi bảng rỗng."""
-    raise NotImplementedError
+    if not staff:
+        return None
+    total_sales = 0
+    for member in staff:
+        total_sales += member[2]
+    return total_sales / len(staff)

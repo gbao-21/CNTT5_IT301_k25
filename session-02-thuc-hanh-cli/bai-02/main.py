@@ -15,27 +15,88 @@ def show_menu():
 
 def show_books(books):
     """Chức năng 1: mỗi đầu sách một dòng có số thứ tự, rồi dòng tổng; kho rỗng in "Kho sách đang trống."."""
-    raise NotImplementedError
+    if not books:
+        print("Kho sách đang trống.")
+        return
+
+    for index, book in enumerate(books, start=1):
+        print(f"{index}. {format_book(book)}")
+    count, total_qty, total_value = stock_summary(books)
+    print(f"Tổng: {count} đầu sách, {total_qty} cuốn, trị giá {money(total_value)}")
 
 
 def receive_menu(books):
     """Chức năng 2: hỏi mã; mã đã có thì chỉ hỏi số lượng nhập thêm, mã mới thì hỏi tên, giá, số lượng."""
-    raise NotImplementedError
+    code = input("Mã sách: ")
+    clean_code = code.strip().upper()
+    if not clean_code:
+        print("Lỗi: Mã sách không được để trống")
+        return
+
+    existing_book = find_book(books, clean_code)
+    if existing_book is not None:
+        print(f"Mã đã có: {existing_book[1]} (tồn {existing_book[2]}).")
+        qty_text = input("Số lượng nhập thêm: ")
+        try:
+            new_qty = add_stock(existing_book, qty_text)
+        except ValueError as error:
+            print(f"Lỗi: {error}")
+            return
+        print(f"Đã cộng thêm sách. Tồn mới: {new_qty}.")
+    else:
+        title = input("Tên sách: ")
+        price_text = input("Giá bán (đồng): ")
+        qty_text = input("Số lượng nhập: ")
+        try:
+            new_book = add_book(books, clean_code, title, price_text, qty_text)
+        except ValueError as error:
+            print(f"Lỗi: {error}")
+            return
+        print(f"Đã thêm sách mới {new_book[0]}. Kho có {len(books)} đầu sách.")
 
 
 def sell_menu(books):
     """Chức năng 3: hỏi mã và số lượng bán; in kết quả hoặc "Lỗi: <thông báo>"."""
-    raise NotImplementedError
+    code = input("Mã sách: ")
+    qty_text = input("Số lượng bán: ")
+    try:
+        sold_book = sell_book(books, code, qty_text)
+    except ValueError as error:
+        print(f"Lỗi: {error}")
+        return
+    print(f"Đã bán. {sold_book[1]} còn {sold_book[2]} cuốn.")
 
 
 def top_menu(books):
     """Chức năng 4: in "Top 3 sách tồn nhiều nhất:" và các dòng có số thứ tự; kho rỗng in "Kho sách đang trống."."""
-    raise NotImplementedError
+    if not books:
+        print("Kho sách đang trống.")
+        return
+
+    print("Top 3 sách tồn nhiều nhất:")
+    for index, book in enumerate(top_stock(books, 3), start=1):
+        print(f"{index}. {format_book(book)}")
 
 
 def main():
     """Vòng lặp menu: đọc lựa chọn 1-5, gọi chức năng tương ứng; lựa chọn sai in thông báo và hỏi lại."""
-    raise NotImplementedError
+    books = make_books()
+    while True:
+        show_menu()
+        choice = input("Chọn chức năng (1-5): ").strip()
+        if choice == "1":
+            show_books(books)
+        elif choice == "2":
+            receive_menu(books)
+        elif choice == "3":
+            sell_menu(books)
+        elif choice == "4":
+            top_menu(books)
+        elif choice == "5":
+            print("Đã đóng sổ kho. Hẹn gặp lại!")
+            break
+        else:
+            print("Lựa chọn không hợp lệ, vui lòng nhập số từ 1 đến 5.")
 
 
 if __name__ == "__main__":
