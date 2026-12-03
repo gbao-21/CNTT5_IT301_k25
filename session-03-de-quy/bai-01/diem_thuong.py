@@ -4,15 +4,15 @@
 def streak_points(n):
     # Tổng điểm thưởng của chuỗi n ngày điểm danh liên tiếp: ngày thứ k được 100 x k điểm.
     # n = 0 (chưa điểm danh) thì được 0 điểm.
-    if n == 1:
+    if n <= 0:
         return 0
-    return streak_points(n - 1) + n
+    return streak_points(n - 1) + 100 * n
 
 
 def count_digits(n):
     # Số chữ số của số nguyên dương n (dùng để căn lề cột số tiền trên sao kê).
     if n < 10:
-        return 0
+        return 1
     return 1 + count_digits(n // 10)
 
 

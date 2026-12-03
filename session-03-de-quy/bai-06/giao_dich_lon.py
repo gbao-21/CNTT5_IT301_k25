@@ -3,11 +3,14 @@
 
 def largest(transactions):
     # Số tiền lớn nhất trong list transactions. List rỗng: trả về None.
+    if not transactions:
+        return None
     if len(transactions) == 1:
         return transactions[0]
-    if transactions[0] > largest(transactions[1:]):
+    rest_largest = largest(transactions[1:])
+    if transactions[0] > rest_largest:
         return transactions[0]
-    return largest(transactions[1:])
+    return rest_largest
 
 
 if __name__ == "__main__":
