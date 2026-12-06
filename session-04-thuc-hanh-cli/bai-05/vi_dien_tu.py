@@ -29,37 +29,85 @@ def money(amount):
 
 def net_rec(txs, i=0):
     """Số dư của txs[i:]. Đệ quy theo chỉ số i (không cắt list), không vòng lặp."""
-    raise NotImplementedError
+    if i >= len(txs):
+        return 0
+    tx = txs[i]
+    delta = tx[2] if tx[1] == "NAP" else -tx[2]
+    return delta + net_rec(txs, i + 1)
 
 
 def net_loop(txs):
     """Số dư, viết bằng vòng lặp."""
-    raise NotImplementedError
+    total = 0
+    for tx in txs:
+        if tx[1] == "NAP":
+            total += tx[2]
+        else:
+            total -= tx[2]
+    return total
 
 
 def balance(txs):
     """Trả về bộ (số dư, "đệ quy" hoặc "vòng lặp"): dùng net_rec khi len(txs) <= RECURSION_SAFE, ngược lại dùng net_loop."""
-    raise NotImplementedError
+    if len(txs) <= RECURSION_SAFE:
+        return net_rec(txs), "đệ quy"
+    return net_loop(txs), "vòng lặp"
 
 
 def largest_spend(txs, i=0):
     """Khoản CHI lớn nhất trong txs[i:] (giao dịch, list) hoặc None; bằng nhau lấy khoản đứng trước.
     Đệ quy theo chỉ số, không vòng lặp, không max()."""
-    raise NotImplementedError
+    if i >= len(txs):
+        return None
+    best_rest = largest_spend(txs, i + 1)
+    current = txs[i]
+    if current[1] != "CHI":
+        return best_rest
+    if best_rest is None or current[2] >= best_rest[2]:
+        return current
+    return best_rest
 
 
 def add_tx(txs, kind_text, amount_text):
     """Ghi giao dịch vào cuối lịch sử, mã "ZP" + số thứ tự 3 chữ số; trả về giao dịch. Lỗi (lịch sử giữ nguyên):
     "Loại phải là NAP hoặc CHI", "Số tiền phải là số nguyên dương", "Số dư không đủ: còn <tiền>"."""
-    raise NotImplementedError
+    kind = kind_text.strip().upper()
+    if kind not in ("NAP", "CHI"):
+        raise ValueError("Loại phải là NAP hoặc CHI")
+
+    clean_amount = amount_text.strip()
+    if not (clean_amount.isascii() and clean_amount.isdigit()) or int(clean_amount) == 0:
+        raise ValueError("Số tiền phải là số nguyên dương")
+    amount = int(clean_amount)
+
+    if kind == "CHI":
+        current_balance, _ = balance(txs)
+        if amount > current_balance:
+            raise ValueError(f"Số dư không đủ: còn {money(current_balance)}")
+
+    tx_code = f"ZP{len(txs) + 1:03d}"
+    new_tx = [tx_code, kind, amount]
+    txs.append(new_tx)
+    return new_tx
 
 
 def benchmark(sizes, number=20):
     """Với từng n trong sizes, trên make_big_txs(n): đo bằng timeit một lần net_rec và net_loop (ms).
     Trả về list bộ (n, ms đệ quy, ms vòng lặp)."""
-    raise NotImplementedError
+    rows = []
+    for size in sizes:
+        txs = make_big_txs(size)
+        rec_ms = timeit.timeit(lambda: net_rec(txs), number=number) * 1000 / number
+        loop_ms = timeit.timeit(lambda: net_loop(txs), number=number) * 1000 / number
+        rows.append((size, rec_ms, loop_ms))
+    return rows
 
 
 def recursion_fails(n):
     """True nếu net_rec trên make_big_txs(n) gặp RecursionError, False nếu chạy được."""
-    raise NotImplementedError
+    txs = make_big_txs(n)
+    try:
+        net_rec(txs)
+    except RecursionError:
+        return True
+    return False

@@ -15,17 +15,57 @@ def show_menu():
 
 def show_history(bills):
     """Chức năng 1: mỗi hóa đơn một dòng có số thứ tự, rồi "Điểm: <p> - Hạng: <hạng>"; rỗng in "Chưa có hóa đơn nào."."""
-    raise NotImplementedError
+    if not bills:
+        print("Chưa có hóa đơn nào.")
+        return
+
+    for index, amount in enumerate(bills, start=1):
+        print(f"{index}. {money(amount)}")
+    points = total_points(bills)
+    print(f"Điểm: {points} - Hạng: {tier(points)}")
 
 
 def count_menu(bills):
     """Chức năng 3: hỏi ngưỡng (số nguyên dương), in "Có <k> hóa đơn từ <ngưỡng> trở lên."."""
-    raise NotImplementedError
+    threshold_text = input("Ngưỡng (đồng): ").strip()
+    if not (threshold_text.isascii() and threshold_text.isdigit()) or int(threshold_text) == 0:
+        print("Lỗi: Ngưỡng phải là số nguyên dương")
+        return
+
+    threshold = int(threshold_text)
+    count = count_big(bills, threshold)
+    print(f"Có {count} hóa đơn từ {money(threshold)} trở lên.")
 
 
 def main():
     """Vòng lặp menu: đọc lựa chọn 1-5; lựa chọn sai in thông báo và hỏi lại."""
-    raise NotImplementedError
+    bills = make_bills()
+    while True:
+        show_menu()
+        choice = input("Chọn chức năng (1-5): ").strip()
+        if choice == "1":
+            show_history(bills)
+        elif choice == "2":
+            amount_text = input("Số tiền hóa đơn (đồng): ")
+            try:
+                amount = add_bill(bills, amount_text)
+            except ValueError as error:
+                print(f"Lỗi: {error}")
+            else:
+                print(f"Đã thêm hóa đơn {money(amount)}. Điểm mới: {total_points(bills)}.")
+        elif choice == "3":
+            count_menu(bills)
+        elif choice == "4":
+            biggest = largest(bills)
+            if biggest is None:
+                print("Chưa có hóa đơn nào.")
+            else:
+                print(f"Hóa đơn lớn nhất: {money(biggest)}")
+        elif choice == "5":
+            print("Cảm ơn quý khách. Hẹn gặp lại!")
+            break
+        else:
+            print("Lựa chọn không hợp lệ, vui lòng nhập số từ 1 đến 5.")
 
 
 if __name__ == "__main__":
