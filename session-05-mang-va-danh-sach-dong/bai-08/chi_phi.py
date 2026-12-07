@@ -7,19 +7,26 @@ def shift_cost(op, n, i=None):
     if op in ("append", "pop_end"):
         return 0
     if op == "pop":
-        if not -n <= i < n:
+        if i is None or not -n <= i < n:
             raise ValueError("chỉ số không hợp lệ")
-        return n - i
-    if op == "insert":
-        if i > n:
-            i = n
+        if i < 0:
+            i += n
         return n - i - 1
+    if op == "insert":
+        if i < 0:
+            i += n
+        if i < 0:
+            i = 0
+        elif i > n:
+            i = n
+        return n - i
     raise ValueError("thao tác không hỗ trợ")
 
 
 def queue_cost(n, k):
     # Tổng số tham chiếu phải dịch khi phục vụ k người đầu hàng bằng k lần pop(0), hàng ban đầu n người.
-    return k * shift_cost("pop", n, 0)
+    served = min(n, max(0, k))
+    return served * (2 * n - served - 1) // 2
 
 
 if __name__ == "__main__":
