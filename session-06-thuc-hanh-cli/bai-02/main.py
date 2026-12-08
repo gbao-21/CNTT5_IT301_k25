@@ -15,7 +15,45 @@ def show_menu():
 
 def main():
     """Vòng lặp menu: đọc lựa chọn 1-5; lỗi dữ liệu in "Lỗi: <thông báo>"."""
-    raise NotImplementedError
+    hall = make_sample_hall()
+    while True:
+        show_menu()
+        choice = input("Chọn chức năng (1-5): ").strip()
+        if choice == "1":
+            print(render(hall))
+            free, total = free_count(hall)
+            print(f"Còn trống {free}/{total} ghế")
+        elif choice == "2":
+            seat_text = input("Ghế (ví dụ C5): ")
+            try:
+                seat_name = book(hall, seat_text)
+            except ValueError as error:
+                print(f"Lỗi: {error}")
+            else:
+                print(f"Đã đặt ghế {seat_name}.")
+        elif choice == "3":
+            seat_text = input("Ghế cần hủy (ví dụ C5): ")
+            try:
+                seat_name = cancel(hall, seat_text)
+            except ValueError as error:
+                print(f"Lỗi: {error}")
+            else:
+                print(f"Đã hủy ghế {seat_name}.")
+        elif choice == "4":
+            k_text = input("Số người: ").strip()
+            if not (k_text.isascii() and k_text.isdigit()) or not (1 <= int(k_text) <= 10):
+                print("Lỗi: Số người phải là số nguyên từ 1 đến 10")
+                continue
+            block = find_block(hall, int(k_text))
+            if block is None:
+                print("Không còn đủ ghế liền nhau.")
+            else:
+                print(f"Gợi ý: {block[0]} đến {block[1]}")
+        elif choice == "5":
+            print("Chúc quý khách xem phim vui vẻ!")
+            break
+        else:
+            print("Lựa chọn không hợp lệ, vui lòng nhập số từ 1 đến 5.")
 
 
 if __name__ == "__main__":

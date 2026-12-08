@@ -22,32 +22,76 @@ def money(amount):
 
 def add_order(orders, code, amount_text):
     """Thêm đơn mới trạng thái "MOI" vào cuối. Lỗi: "Mã đơn phải có dạng PC và 4 chữ số", "Số tiền phải là số nguyên dương"."""
-    raise NotImplementedError
+    clean_code = code.strip().upper()
+    if not (len(clean_code) == 6 and clean_code[:2] == "PC" and clean_code[2:].isascii() and clean_code[2:].isdigit()):
+        raise ValueError("Mã đơn phải có dạng PC và 4 chữ số")
+
+    clean_amount = amount_text.strip()
+    if not (clean_amount.isascii() and clean_amount.isdigit()) or int(clean_amount) == 0:
+        raise ValueError("Số tiền phải là số nguyên dương")
+
+    new_order = [clean_code, "MOI", int(clean_amount)]
+    orders.append(new_order)
+    return new_order
 
 
 def cancel_order(orders, code):
     """Chuyển mọi đơn có mã code đang "MOI" sang "HUY", trả về số đơn đã hủy; không có đơn nào để hủy báo
     ValueError("Không có đơn <MÃ> đang chờ")."""
-    raise NotImplementedError
+    target_code = code.strip().upper()
+    cancelled = 0
+    for order in orders:
+        if order[0] == target_code and order[1] == "MOI":
+            order[1] = "HUY"
+            cancelled += 1
+    if cancelled == 0:
+        raise ValueError(f"Không có đơn {target_code} đang chờ")
+    return cancelled
 
 
 def compact(orders):
     """Dồn các đơn "MOI" lên đầu, giữ nguyên thứ tự giữa chúng; các đơn "HUY" về cuối (thứ tự giữa chúng không quan trọng).
     Tại chỗ, một lượt. Trả về bộ (số đơn "MOI", số lần gán phần tử vào list)."""
-    raise NotImplementedError
+    write = 0
+    assigns = 0
+    for read in range(len(orders)):
+        if orders[read][1] == "MOI":
+            if read != write:
+                orders[write], orders[read] = orders[read], orders[write]
+                assigns += 2
+            write += 1
+    return write, assigns
 
 
 def drop_cancelled(orders):
     """Bỏ mọi đơn "HUY" khỏi danh sách (tại chỗ: dồn rồi cắt phần đuôi một lần), trả về số đơn đã bỏ."""
-    raise NotImplementedError
+    kept, _ = compact(orders)
+    removed = len(orders) - kept
+    del orders[kept:]
+    return removed
 
 
 def merge_duplicates(orders):
     """Gộp các đơn liền nhau có cùng mã (hệ thống gửi trùng): giữ đơn đầu tiên của mỗi nhóm liền nhau. Tại chỗ, một lượt.
     Trả về số đơn đã bỏ."""
-    raise NotImplementedError
+    if not orders:
+        return 0
+    write = 1
+    for read in range(1, len(orders)):
+        if orders[read][0] != orders[write - 1][0]:
+            if write != read:
+                orders[write] = orders[read]
+            write += 1
+    removed = len(orders) - write
+    del orders[write:]
+    return removed
 
 
 def reverse_in_place(orders):
     """Đảo ngược thứ tự danh sách tại chỗ bằng hai chỉ số đi từ hai đầu vào giữa; không dùng reverse(), [::-1], reversed()."""
-    raise NotImplementedError
+    left = 0
+    right = len(orders) - 1
+    while left < right:
+        orders[left], orders[right] = orders[right], orders[left]
+        left += 1
+        right -= 1
