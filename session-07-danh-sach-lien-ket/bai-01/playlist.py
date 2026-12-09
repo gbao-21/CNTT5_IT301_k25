@@ -26,7 +26,7 @@ class Playlist:
         # Đếm số bài trong danh sách
         total = 0
         current = self.head
-        while current.next is not None:
+        while current is not None:
             total += 1
             current = current.next
         return total
@@ -34,12 +34,13 @@ class Playlist:
     def find(self, code):
         # Trả về vị trí (tính từ 0) của bài có mã code, không có thì trả None
         position = 0
-        while self.head is not None:
-            if self.head.value == code:
+        current = self.head
+        while current is not None:
+            if current.value == code:
                 return position
-            self.head = self.head.next
+            current = current.next
             position += 1
-        return position
+        return None
 
     def to_text(self):
         # Cho sẵn, đã đúng
