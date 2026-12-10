@@ -32,28 +32,68 @@ class WaitingLine:
 
     def add_last(self, value):
         """Thêm value vào cuối (sau tail); danh sách rỗng thì node mới vừa là head vừa là tail."""
-        raise NotImplementedError
+        node = Node(value)
+        if self.head is None:
+            self.head = node
+            self.tail = node
+        else:
+            self.tail.next = node
+            self.tail = node
 
     def remove_first(self):
         """Lấy và trả về giá trị ở head; rỗng báo IndexError(EMPTY_MESSAGE). Lấy node cuối cùng thì tail cũng về None."""
-        raise NotImplementedError
+        if self.head is None:
+            raise IndexError(EMPTY_MESSAGE)
+        value = self.head.value
+        self.head = self.head.next
+        if self.head is None:
+            self.tail = None
+        return value
 
     def count(self):
         """Số node, đếm bằng cách duyệt từ head."""
-        raise NotImplementedError
+        total = 0
+        current = self.head
+        while current is not None:
+            total += 1
+            current = current.next
+        return total
 
     def find(self, value):
         """Vị trí (đếm từ 0) của node đầu tiên có giá trị value, không có trả None."""
-        raise NotImplementedError
+        index = 0
+        current = self.head
+        while current is not None:
+            if current.value == value:
+                return index
+            current = current.next
+            index += 1
+        return None
 
     def remove(self, value):
         """Xóa node đầu tiên có giá trị value, trả True; không có trả False. Xóa trúng tail thì tail lùi về node trước."""
-        raise NotImplementedError
+        previous = None
+        current = self.head
+        while current is not None:
+            if current.value == value:
+                if previous is None:
+                    self.head = current.next
+                else:
+                    previous.next = current.next
+                if current is self.tail:
+                    self.tail = previous
+                return True
+            previous = current
+            current = current.next
+        return False
 
 
 def take_ticket(line):
     """Cấp số mới "VP" + số lượt đã cấp (đủ 3 chữ số), thêm vào cuối hàng; trả về số đó."""
-    raise NotImplementedError
+    line.issued += 1
+    ticket = f"VP{line.issued:03d}"
+    line.add_last(ticket)
+    return ticket
 
 
 def make_line():
@@ -66,19 +106,29 @@ def make_line():
 
 def normalize(text):
     """Số thứ tự viết hoa, bỏ khoảng trắng; sai dạng báo ValueError("Số thứ tự phải có dạng VP và 3 chữ số")."""
-    raise NotImplementedError
+    clean_code = text.strip().upper()
+    if not (len(clean_code) == 5 and clean_code[:2] == "VP" and clean_code[2:].isascii() and clean_code[2:].isdigit()):
+        raise ValueError("Số thứ tự phải có dạng VP và 3 chữ số")
+    return clean_code
 
 
 def call_next(line):
     """Gọi khách đầu hàng: trả về số thứ tự (hàng trống thì IndexError của remove_first)."""
-    raise NotImplementedError
+    return line.remove_first()
 
 
 def position(line, text):
     """Vị trí (đếm từ 1) của số thứ tự text trong hàng; không có báo ValueError("Không có số <số> trong hàng chờ")."""
-    raise NotImplementedError
+    code = normalize(text)
+    index = line.find(code)
+    if index is None:
+        raise ValueError(f"Không có số {code} trong hàng chờ")
+    return index + 1
 
 
 def leave(line, text):
     """Khách bỏ về: xóa số thứ tự text khỏi hàng, trả về số đã chuẩn hóa; không có báo ValueError như position."""
-    raise NotImplementedError
+    code = normalize(text)
+    if not line.remove(code):
+        raise ValueError(f"Không có số {code} trong hàng chờ")
+    return code
