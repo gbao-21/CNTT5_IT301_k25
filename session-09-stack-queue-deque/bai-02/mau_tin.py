@@ -1,7 +1,7 @@
 """Kiểm tra dấu ngoặc trong mẫu tin nhắn gửi khách hàng Tiki."""
 def matches(open_ch, close_ch):
     # True nếu dấu mở open_ch và dấu đóng close_ch là một cặp: (), [] hoặc {}.
-    return open_ch in "([{" and close_ch in ")]}"
+    return (open_ch, close_ch) in {("(", ")"), ("[", "]"), ("{", "}")}
 
 
 def is_balanced(template):
@@ -11,10 +11,12 @@ def is_balanced(template):
         if ch in "([{":
             stack.append(ch)
         elif ch in ")]}":
+            if not stack:
+                return False
             top = stack.pop()
             if not matches(top, ch):
                 return False
-    return True
+    return not stack
 
 
 if __name__ == "__main__":

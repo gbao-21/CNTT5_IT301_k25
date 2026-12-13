@@ -14,10 +14,12 @@ class SupportDesk:
         self.waiting.append(code)
 
     def add_urgent(self, code):
-        self.waiting.append(code)
+        self.waiting.appendleft(code)
 
     def serve(self):
-        code = self.waiting.pop()
+        if not self.waiting:
+            return None
+        code = self.waiting.popleft()
         self.recent.appendleft(code)
         return code
 
