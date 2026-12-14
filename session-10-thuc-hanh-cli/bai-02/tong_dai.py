@@ -22,35 +22,66 @@ class LinkedQueue:
 
     def enqueue(self, value):
         """Thêm value vào cuối hàng."""
-        raise NotImplementedError
+        node = Node(value)
+        if self.head is None:
+            self.head = node
+            self.tail = node
+        else:
+            self.tail.next = node
+            self.tail = node
+        self._size += 1
 
     def dequeue(self):
         """Lấy và trả về phần tử đầu hàng; rỗng báo IndexError("hàng đợi rỗng"). Lấy phần tử cuối cùng thì tail về None."""
-        raise NotImplementedError
+        if self.head is None:
+            raise IndexError("hàng đợi rỗng")
+        value = self.head.value
+        self.head = self.head.next
+        if self.head is None:
+            self.tail = None
+        self._size -= 1
+        return value
 
     def peek(self):
         """Trả về phần tử đầu hàng, không lấy ra; rỗng báo IndexError("hàng đợi rỗng")."""
-        raise NotImplementedError
+        if self.head is None:
+            raise IndexError("hàng đợi rỗng")
+        return self.head.value
 
     def is_empty(self):
         """True nếu hàng đợi rỗng."""
-        raise NotImplementedError
+        return self._size == 0
 
     def size(self):
         """Số phần tử, không duyệt."""
-        raise NotImplementedError
+        return self._size
 
 
 def incoming(queue, phone_text):
     """Cuộc gọi đến từ số phone_text (bỏ khoảng trắng hai đầu; 10 chữ số, bắt đầu bằng 0; sai báo
     ValueError("Số điện thoại phải gồm 10 chữ số, bắt đầu bằng 0")). Số đang chờ thì báo ValueError("Số <số> đang trong hàng chờ").
     Mã "CG" + số lượt đã cấp (3 chữ số). Trả về cuộc gọi."""
-    raise NotImplementedError
+    phone = phone_text.strip()
+    if not (len(phone) == 10 and phone[0] == "0" and phone.isascii() and phone.isdigit()):
+        raise ValueError("Số điện thoại phải gồm 10 chữ số, bắt đầu bằng 0")
+
+    current = queue.head
+    while current is not None:
+        if current.value[1] == phone:
+            raise ValueError(f"Số {phone} đang trong hàng chờ")
+        current = current.next
+
+    queue.issued += 1
+    call = (f"CG{queue.issued:03d}", phone)
+    queue.enqueue(call)
+    return call
 
 
 def answer(queue):
     """Tổng đài viên nhận cuộc gọi đầu hàng; hàng trống báo ValueError("Không có cuộc gọi đang chờ"). Trả về cuộc gọi."""
-    raise NotImplementedError
+    if queue.is_empty():
+        raise ValueError("Không có cuộc gọi đang chờ")
+    return queue.dequeue()
 
 
 def make_queue():

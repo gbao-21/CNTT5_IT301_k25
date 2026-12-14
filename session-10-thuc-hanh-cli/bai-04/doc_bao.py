@@ -28,22 +28,40 @@ def check_code(text):
 def visit(reader, text):
     """Mở bài mới: bài đang đọc vào back, xóa sạch forward. Mở lại đúng bài đang đọc báo
     ValueError("Bạn đang đọc bài <mã>"). Trả về mã bài."""
-    raise NotImplementedError
+    code = check_code(text)
+    if code == reader.current:
+        raise ValueError(f"Bạn đang đọc bài {code}")
+    reader.back.append(reader.current)
+    reader.forward.clear()
+    reader.current = code
+    return code
 
 
 def go_back(reader):
     """Quay lại: bài đang đọc vào forward, lấy bài gần nhất của back. Không có báo ValueError("Không có bài để quay lại").
     Trả về bài mới đang đọc."""
-    raise NotImplementedError
+    if not reader.back:
+        raise ValueError("Không có bài để quay lại")
+    reader.forward.append(reader.current)
+    reader.current = reader.back.pop()
+    return reader.current
 
 
 def go_forward(reader):
     """Tiến tới: bài đang đọc vào back, lấy bài trên đỉnh forward. Không có báo ValueError("Không có bài để tiến tới").
     Trả về bài mới đang đọc."""
-    raise NotImplementedError
+    if not reader.forward:
+        raise ValueError("Không có bài để tiến tới")
+    reader.back.append(reader.current)
+    reader.current = reader.forward.pop()
+    return reader.current
 
 
 def history(reader, which):
     """List mã bài, bài sẽ tới trước đứng trước: which "back" là thứ tự bấm Quay lại, "forward" là thứ tự bấm Tiến tới.
     Không làm đổi back, forward."""
-    raise NotImplementedError
+    if which == "back":
+        return list(reversed(reader.back))
+    if which == "forward":
+        return list(reversed(reader.forward))
+    raise ValueError("Loại lịch sử không hợp lệ")
