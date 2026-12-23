@@ -14,7 +14,43 @@ def show_menu():
 
 def main():
     """Vòng lặp menu; lỗi dữ liệu in "Lỗi: <thông báo>"."""
-    raise NotImplementedError
+    passengers = make_passengers()
+    while True:
+        show_menu()
+        choice = input("Chọn chức năng (1-4): ").strip()
+        if choice == "1":
+            ordered = boarding_order(passengers)
+            if not ordered:
+                print("Không còn khách chờ")
+            else:
+                for index, (ticket, group, seat) in enumerate(ordered, start=1):
+                    print(f"{index}. {ticket} | {group} | ghế {seat}")
+        elif choice == "2":
+            ticket = input("Mã vé: ")
+            group = input("Nhóm (Hỗ trợ đặc biệt / SkyBoss / Thường): ")
+            seat = input("Ghế: ")
+            try:
+                code = check_in(passengers, ticket, group, seat)
+            except ValueError as error:
+                print(f"Lỗi: {error}")
+            else:
+                print(f"Đã check-in {code}")
+        elif choice == "3":
+            if not passengers:
+                print("Không còn khách chờ")
+                continue
+            k_text = input("Số khách muốn mời: ")
+            try:
+                invited = board(passengers, k_text)
+            except ValueError as error:
+                print(f"Lỗi: {error}")
+            else:
+                print(f"Mời lên máy bay: {', '.join(invited)}")
+        elif choice == "4":
+            print(f"Còn {len(passengers)} khách chờ. Tạm biệt!")
+            break
+        else:
+            print("Lựa chọn không hợp lệ, vui lòng nhập số từ 1 đến 4.")
 
 
 if __name__ == "__main__":

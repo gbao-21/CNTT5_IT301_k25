@@ -8,29 +8,75 @@ def make_items():
 
 def check_price(text):
     """Giá là số nguyên từ 1000 đến 500000; sai thì ValueError."""
-    raise NotImplementedError
+    clean_text = text.strip()
+    if not (clean_text.isascii() and clean_text.isdigit()):
+        raise ValueError("Giá phải là số nguyên từ 1000 đến 500000")
+    price = int(clean_text)
+    if not (1000 <= price <= 500000):
+        raise ValueError("Giá phải là số nguyên từ 1000 đến 500000")
+    return price
 
 
 def find_index(items, name):
     """Vị trí mặt hàng có tên name (không phân biệt hoa thường, bỏ khoảng trắng hai đầu); không có thì -1."""
-    raise NotImplementedError
+    target = name.strip().lower()
+    for index, pair in enumerate(items):
+        if pair[0].strip().lower() == target:
+            return index
+    return -1
 
 
 def add_item(items, name, price_text):
     """Thêm mặt hàng mới vào cuối; trả tên đã bỏ khoảng trắng."""
-    raise NotImplementedError
+    clean_name = name.strip()
+    if not clean_name:
+        raise ValueError("Tên mặt hàng không được để trống")
+    if find_index(items, clean_name) != -1:
+        raise ValueError(f"Mặt hàng đã có: {clean_name}")
+    price = check_price(price_text)
+    items.append([clean_name, price])
+    return clean_name
 
 
 def update_price(items, name, price_text):
     """Đổi giá mặt hàng đã có; trả (tên, giá cũ, giá mới)."""
-    raise NotImplementedError
+    clean_name = name.strip()
+    index = find_index(items, clean_name)
+    if index == -1:
+        raise ValueError(f"Không có mặt hàng {clean_name}")
+    new_price = check_price(price_text)
+    old_price = items[index][1]
+    items[index][1] = new_price
+    return items[index][0], old_price, new_price
 
 
 def sort_by_price(items):
     """List MỚI các cặp xếp giá tăng dần, cùng giá thì theo tên; Selection sort, không sửa items."""
-    raise NotImplementedError
+    # Chép sâu từng cặp [tên, giá] để không ảnh hưởng bảng gốc
+    copied = [pair[:] for pair in items]
+    n = len(copied)
+    for i in range(n - 1):
+        min_idx = i
+        min_price = copied[i][1]
+        min_name = copied[i][0]
+        for j in range(i + 1, n):
+            cur_price = copied[j][1]
+            if cur_price < min_price or (cur_price == min_price and copied[j][0] < min_name):
+                min_idx = j
+                min_price = cur_price
+                min_name = copied[j][0]
+        if min_idx != i:
+            copied[i], copied[min_idx] = copied[min_idx], copied[i]
+    return copied
 
 
 def cheapest(items, k_text):
     """k mặt hàng rẻ nhất (k từ 1 đến số mặt hàng), theo thứ tự tăng dần."""
-    raise NotImplementedError
+    total = len(items)
+    clean_k = k_text.strip()
+    if not (clean_k.isascii() and clean_k.isdigit()):
+        raise ValueError(f"Số mặt hàng phải từ 1 đến {total}")
+    k = int(clean_k)
+    if not (1 <= k <= total):
+        raise ValueError(f"Số mặt hàng phải từ 1 đến {total}")
+    return sort_by_price(items)[:k]
