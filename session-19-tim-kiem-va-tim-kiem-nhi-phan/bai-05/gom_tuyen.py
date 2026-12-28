@@ -7,9 +7,9 @@ def find_route(routes, route):
         if routes[mid] == route:
             return mid
         elif routes[mid] < route:
-            lo = mid
+            lo = mid + 1
         else:
-            hi = mid
+            hi = mid - 1
     return None
 
 
