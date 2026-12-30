@@ -1,6 +1,6 @@
 def build_prefix(nightly):
     # Mảng cộng dồn: prefix[k] = tổng giá k đêm đầu.
-    prefix = []
+    prefix = [0]
     total = 0
     for price in nightly:
         total += price
@@ -16,7 +16,7 @@ def stay_total(prefix, checkin, checkout):
 def report(nightly, checkin, checkout):
     # Dòng báo giá cho khách: số đêm và tổng tiền.
     prefix = build_prefix(nightly)
-    nights = checkout - checkin + 1
+    nights = checkout - checkin
     return f"Nhận {checkin}, trả {checkout}: {nights} đêm, {stay_total(prefix, checkin, checkout)} nghìn đồng"
 
 
